@@ -269,7 +269,7 @@ func (r *Repositories) toRepository(client *rest.Client, repo rest.Repo) (source
 	}
 	return sourcecontrol.Repository{
 		ProviderID:      r.providerID,
-		ProviderHost:    client.Host(),
+		ProviderHost:    client.Scope(),
 		ConnectionScope: client.Scope(),
 		RepositoryID:    strconv.FormatInt(repo.ID, 10),
 		OwnerOrProject:  owner,

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"kandev-plugin-forgejo/internal/forgejo/rest"
 	"kandev-plugin-forgejo/internal/sourcecontrol"
 
 	"github.com/kandev/kandev/pkg/pluginsdk"
@@ -54,6 +55,37 @@ func TestParseRepositoryURL(t *testing.T) {
 				require.Equal(t, testCase.wantOwner, owner)
 				require.Equal(t, testCase.wantName, name)
 			}
+		})
+	}
+}
+
+func TestToRepositoryProviderHostPreservesScheme(t *testing.T) {
+	t.Parallel()
+	for _, testCase := range []struct {
+		name     string
+		baseURL  string
+		wantHost string
+	}{
+		{name: "http root", baseURL: "http://forge.internal:3000", wantHost: "http://forge.internal:3000"},
+		{name: "https root", baseURL: "https://forge.example.com", wantHost: "https://forge.example.com"},
+		{name: "http with base path", baseURL: "http://forge.internal:3000/git", wantHost: "http://forge.internal:3000/git"},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+			client, err := rest.NewClient(testCase.baseURL, "token", nil)
+			require.NoError(t, err)
+			repositories := NewRepositories(nil, nil, "forgejo")
+
+			converted, ok := repositories.toRepository(client, rest.Repo{
+				ID:            7,
+				FullName:      "acme/widgets",
+				Name:          "widgets",
+				CloneURL:      "http://forge.internal:3000/acme/widgets.git",
+				DefaultBranch: "main",
+			})
+			require.True(t, ok)
+			require.Equal(t, testCase.wantHost, converted.ProviderHost)
+			require.Equal(t, testCase.baseURL, converted.ConnectionScope)
 		})
 	}
 }
