@@ -7,6 +7,10 @@
   exists, and the plugin refused it a credential, so the dialog showed "No usable
   remote origin". The plugin now answers a lookup that names neither a task nor
   a session. A task session's lease still needs both. No capability changes.
+- **Forgejo repositories in the repository picker** (Kandev 0.110): the picker
+  hides a provider that doesn't report its connection, so it had no Forgejo
+  source. The plugin now reports the workspace's connection status. No
+  capability changes.
 
 ## 0.5.2
 
